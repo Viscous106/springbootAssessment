@@ -1,58 +1,98 @@
-# DevConnect - Spring Boot Class Project
+# DevConnect - Spring Boot Lab 01 (Group A)
 
-A Spring Boot REST API application for DevConnect, featuring developer profile management and service health monitoring.
+Spring Boot REST API for managing **Developers** and **Projects** with PostgreSQL, Spring Data JPA, and request/response DTOs.
 
----
-
-## 🛠️ Tech Stack & Prerequisites
-
-- **Java**: 17+ (OpenJDK / Eclipse Temurin 17)
-- **Framework**: Spring Boot 4.1.2
-- **Build Tool**: Apache Maven (Maven Wrapper `./mvnw` included)
+- **Group:** Group A (`ayushsharmasst/DevConnect-2` starter structure)
+- **Java:** 17
+- **Framework:** Spring Boot 4.1.2 (Spring Web MVC + Spring Data JPA + PostgreSQL)
 
 ---
 
-## 🚀 Getting Started
+## Local Database Setup
 
-### 1. Prerequisites Check
-Ensure Java 17+ is installed and configured:
-```bash
-java -version
-```
+No credentials are committed to `application.properties`. Configure a local PostgreSQL database (`devconnecta`) and supply the password via environment variable or a gitignored `application-local.properties` file:
 
-### 2. Build the Project
-Compile the code and verify dependencies:
 ```bash
-./mvnw clean compile
-```
-
-### 3. Run Tests
-Execute the unit and context tests:
-```bash
-./mvnw test
-```
-
-### 4. Run the Application
-Start the Spring Boot application locally:
-```bash
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/devconnecta
+export SPRING_DATASOURCE_USERNAME=devconnect_a
+export SPRING_DATASOURCE_PASSWORD=<your-local-password>
 ./mvnw spring-boot:run
 ```
-By default, the server will start on port `8080`.
+
+Or run with the `local` Spring profile if `src/main/resources/application-local.properties` is configured locally:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+Run tests:
+
+```bash
+SPRING_DATASOURCE_PASSWORD=<your-local-password> ./mvnw test
+```
 
 ---
 
-## 📡 API Endpoints
+## API Endpoints
 
-### Health & Status
+### Health
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/health` | Returns backend health message |
 | `GET` | `/api/v1/status` | Returns service status and timestamp |
 
-### Developer Profiles
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/developers/{id}` | Fetch developer details by ID |
-| `GET` | `/api/v1/developers/{skill1}/{skill2}` | Filter developers by skills |
-| `GET` | `/api/v1/developers/search?skill=Java&city=Bangalore&count=10` | Search developers by skill, city, and count |
-| `POST` | `/api/v1/developers` | Create a new developer profile |
+### Developers (`/api/v1/developers`)
+| Method | Endpoint | Status | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/developers` | `201 Created` / `409 Conflict` | Create developer profile |
+| `GET` | `/api/v1/developers` | `200 OK` | List all developers |
+| `GET` | `/api/v1/developers/{id}` | `200 OK` / `404 Not Found` | Get developer by ID |
+| `PUT` | `/api/v1/developers/{id}` | `200 OK` / `404` / `409` | Full update of developer |
+| `PATCH` | `/api/v1/developers/{id}` | `200 OK` / `404` / `409` | Partial update of developer |
+| `GET` | `/api/v1/developers/search?skill=...` | `200 OK` | Search developers by skill (case-insensitive) |
+| `GET` | `/api/v1/developers/{id}/projects` | `200 OK` / `404 Not Found` | List projects owned by developer |
+
+### Projects (`/api/v1/projects`)
+| Method | Endpoint | Status | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/projects` | `201 Created` / `404 Not Found` | Create project linked to an existing owner |
+| `GET` | `/api/v1/projects` | `200 OK` | List all projects |
+| `GET` | `/api/v1/projects/{id}` | `200 OK` / `404 Not Found` | Get project by ID |
+| `PUT` | `/api/v1/projects/{id}` | `200 OK` / `404 Not Found` | Full update of project |
+| `PATCH` | `/api/v1/projects/{id}` | `200 OK` / `404 Not Found` | Partial update of project |
+| `GET` | `/api/v1/projects/search?skill=...` | `200 OK` | Search projects by tech stack skill (case-insensitive) |
+| `GET` | `/api/v1/projects/developers/{id}` | `200 OK` / `404 Not Found` | List projects owned by developer |
+
+---
+
+## DTO Contracts & PUT vs PATCH Behavior
+
+### Developer DTOs
+- **Create (`CreateDeveloperRequestDTO`) & Full Update (`UpdateDeveloperRequestDTO`):**
+  - Required: `name`, `email`, `phoneNumber`, `bio`
+  - Optional: `githubUrl`, `linkedInUrl`, `yearsOfExperience`, `skills` (`List<String>`)
+- **Partial Update (`PatchDeveloperRequestDTO`):**
+  - All fields optional (`name`, `email`, `phoneNumber`, `bio`, `githubUrl`, `linkedInUrl`, `yearsOfExperience`, `skills`)
+- **Response (`DeveloperResponseDTO`):**
+  - `id`, `name`, `email`, `phoneNumber`, `bio`, `yearsOfExperience`, `githubUrl`, `linkedinUrl`, `skills`, `activeProjectCount`, `createdAt`, `updatedAt`
+
+### Project DTOs
+- **Create (`CreateProjectRequestDTO`) & Full Update (`UpdateProjectRequestDTO`):**
+  - Required: `projectTitle`, `description`, `ownerId`
+  - Optional: `githubUrl`, `techStack` (`List<String>`)
+- **Partial Update (`PatchProjectRequestDTO`):**
+  - All fields optional (`projectTitle`, `description`, `githubUrl`, `ownerId`, `techStack`)
+- **Response (`ProjectResponseDTO`):**
+  - `id`, `projectTitle`, `description`, `githubUrl`, `ownerId`, `ownerName`, `techStack`, `createdAt`, `updatedAt`
+
+### Update Rules
+- **Server-controlled fields:** `id`, `createdAt`, and `updatedAt` are never accepted from request DTOs and `createdAt` is preserved on `PUT`/`PATCH`.
+- **PUT (full update):** Replaces all editable fields (including optional fields and `skills`/`techStack`). Omitting optional fields clears them.
+- **PATCH (partial update):** Updates only non-null fields provided in the request. Omitted fields and explicit `null` values are ignored so existing values remain unchanged.
+
+---
+
+## Verification Checklist
+
+1. Ran `SPRING_DATASOURCE_PASSWORD=devconnect_local ./mvnw test` (unit, controller MockMvc, and Spring Boot context load against PostgreSQL).
+2. Started the application against PostgreSQL (`devconnecta`) and verified `POST`, `GET`, `GET /{id}`, `PUT`, `PATCH`, skill search, projects-by-developer, `404` unknown ID, `409` duplicate email/phone, and persistence across application restart.
