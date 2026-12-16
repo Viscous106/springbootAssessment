@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "DevConnect Lab 01 API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Service Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create Developer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Yash Nitin Virulkar\",\n  \"email\": \"virulkaryashed@gmail.com\",\n  \"phoneNumber\": \"+919876543210\",\n  \"bio\": \"Backend developer\",\n  \"githubUrl\": \"https://github.com/viscous106\",\n  \"linkedInUrl\": \"https://linkedin.com/in/viscous106\",\n  \"yearsOfExperience\": 2.0,\n  \"skills\": [\"Java\", \"Spring Boot\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "List All Developers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Get Developer By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/1"
+          }
+        },
+        {
+          "name": "Full Update Developer (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Yash Nitin Virulkar\",\n  \"email\": \"virulkaryashed@gmail.com\",\n  \"phoneNumber\": \"+919876543210\",\n  \"bio\": \"Full-stack Java developer\",\n  \"githubUrl\": \"https://github.com/viscous106\",\n  \"linkedInUrl\": \"https://linkedin.com/in/viscous106\",\n  \"yearsOfExperience\": 2.5,\n  \"skills\": [\"Java\", \"PostgreSQL\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/1"
+          }
+        },
+        {
+          "name": "Partial Update Developer (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Updated bio via PATCH\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/1"
+          }
+        },
+        {
+          "name": "Search Developers By Skill",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=Java"
+          }
+        },
+        {
+          "name": "Get Projects By Developer ID (via Developers)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/1/projects"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect\",\n  \"description\": \"Spring Boot REST API for developers\",\n  \"githubUrl\": \"https://github.com/viscous106/springbootAssessment\",\n  \"ownerId\": 1,\n  \"techStack\": [\"Java\", \"Spring Boot\", \"PostgreSQL\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "List All Projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Get Project By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/1"
+          }
+        },
+        {
+          "name": "Full Update Project (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect v2\",\n  \"description\": \"Updated DevConnect platform\",\n  \"githubUrl\": \"https://github.com/viscous106/springbootAssessment\",\n  \"ownerId\": 1,\n  \"techStack\": [\"Java\", \"PostgreSQL\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/1"
+          }
+        },
+        {
+          "name": "Partial Update Project (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Patched project description\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/1"
+          }
+        },
+        {
+          "name": "Search Projects By Skill",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=PostgreSQL"
+          }
+        },
+        {
+          "name": "Get Projects By Developer ID (via Projects)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developers/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Checks",
+      "item": [
+        {
+          "name": "Duplicate Developer Email/Phone (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate User\",\n  \"email\": \"virulkaryashed@gmail.com\",\n  \"phoneNumber\": \"+919999999999\",\n  \"bio\": \"Duplicate email check\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Unknown Developer ID (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/999"
+          }
+        },
+        {
+          "name": "Unknown Project ID (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/999"
+          }
+        },
+        {
+          "name": "Search With Nonmatching Skill (200 Empty)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=Rust"
+          }
+        }
+      ]
+    }
+  ]
+}

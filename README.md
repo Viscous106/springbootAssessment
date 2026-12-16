@@ -94,5 +94,9 @@ SPRING_DATASOURCE_PASSWORD=<your-local-password> ./mvnw test
 
 ## Verification Checklist
 
-1. Ran `SPRING_DATASOURCE_PASSWORD=devconnect_local ./mvnw test` (unit, controller MockMvc, and Spring Boot context load against PostgreSQL).
-2. Started the application against PostgreSQL (`devconnecta`) and verified `POST`, `GET`, `GET /{id}`, `PUT`, `PATCH`, skill search, projects-by-developer, `404` unknown ID, `409` duplicate email/phone, and persistence across application restart.
+Import `DevConnect_Lab01.postman_collection.json` into Postman (with `baseUrl = http://localhost:8080`) to run the complete request checklist:
+
+1. **Automated tests:** Ran `SPRING_DATASOURCE_PASSWORD=devconnect_local ./mvnw test` (9 tests passing across unit, MockMvc controller, and PostgreSQL-backed Spring Boot context load).
+2. **Developer & Project CRUD:** Verified `POST` (`201`), `GET` all (`200`), `GET /{id}` (`200`), `PUT` full replacement (`200`), and `PATCH` partial update (`200`, untouched fields preserved).
+3. **Search & Relationship:** Verified skill search (`?skill=PostgreSQL` matching case-insensitively and `?skill=Rust` returning `[]`) and projects-by-developer lookup (`/api/v1/projects/developers/1` and `/api/v1/developers/1/projects`).
+4. **Error & Persistence Checks:** Verified `404` for unknown IDs (`/999`), `409` for duplicate developer email/phone, and persistence across an application restart against PostgreSQL (`devconnecta`).
