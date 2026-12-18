@@ -83,7 +83,7 @@ public class ProjectServiceImpl implements ProjectService {
                 request.getTechStack()
         );
 
-        return ProjectResponseDTO.from(projectRepository.save(project));
+        return ProjectResponseDTO.from(projectRepository.saveAndFlush(project));
     }
 
     @Override
@@ -113,7 +113,7 @@ public class ProjectServiceImpl implements ProjectService {
             project.setTechStack(skillResolver.resolveSkills(request.getTechStack()));
         }
 
-        return ProjectResponseDTO.from(projectRepository.save(project));
+        return ProjectResponseDTO.from(projectRepository.saveAndFlush(project));
     }
 
     @Override

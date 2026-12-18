@@ -64,7 +64,7 @@ class DeveloperServiceImplTest {
         existing.setSkills(List.of(new Skill("Java", "General")));
 
         when(developerRepository.findById(1L)).thenReturn(Optional.of(existing));
-        when(developerRepository.save(any(Developer.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(developerRepository.saveAndFlush(any(Developer.class))).thenAnswer(inv -> inv.getArgument(0));
 
         PatchDeveloperRequestDTO patch = new PatchDeveloperRequestDTO();
         patch.setBio("Spring Boot developer");

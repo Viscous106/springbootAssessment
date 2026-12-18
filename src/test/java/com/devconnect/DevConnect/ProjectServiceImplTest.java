@@ -86,7 +86,7 @@ class ProjectServiceImplTest {
         when(projectRepository.findById(5L)).thenReturn(Optional.of(existing));
         when(developerRepository.findById(1L)).thenReturn(Optional.of(owner));
         when(skillRepository.findByNameIgnoreCase("Spring Boot")).thenReturn(Optional.of(new Skill("Spring Boot", "General")));
-        when(projectRepository.save(any(Project.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(projectRepository.saveAndFlush(any(Project.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UpdateProjectRequestDTO putDto = new UpdateProjectRequestDTO();
         putDto.setProjectTitle("New Title");

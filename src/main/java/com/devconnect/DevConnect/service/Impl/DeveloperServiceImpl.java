@@ -85,7 +85,7 @@ public class DeveloperServiceImpl implements DeveloperService {
                 request.getSkills()
         );
 
-        return DeveloperResponseDTO.from(developerRepository.save(developer));
+        return DeveloperResponseDTO.from(developerRepository.saveAndFlush(developer));
     }
 
     @Override
@@ -131,7 +131,7 @@ public class DeveloperServiceImpl implements DeveloperService {
             developer.setSkills(skillResolver.resolveSkills(request.getSkills()));
         }
 
-        return DeveloperResponseDTO.from(developerRepository.save(developer));
+        return DeveloperResponseDTO.from(developerRepository.saveAndFlush(developer));
     }
 
     @Override
