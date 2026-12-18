@@ -96,7 +96,19 @@ SPRING_DATASOURCE_PASSWORD=<your-local-password> ./mvnw test
 
 Import `DevConnect_Lab01.postman_collection.json` into Postman (with `baseUrl = http://localhost:8080`) to run the complete request checklist:
 
-1. **Automated tests:** Ran `SPRING_DATASOURCE_PASSWORD=devconnect_local ./mvnw test` (9 tests passing across unit, MockMvc controller, and PostgreSQL-backed Spring Boot context load).
+1. **Automated tests:** Ran `SPRING_DATASOURCE_PASSWORD=<your-local-password> ./mvnw test` (9 tests passing across unit, MockMvc controller, and PostgreSQL-backed Spring Boot context load).
 2. **Developer & Project CRUD:** Verified `POST` (`201`), `GET` all (`200`), `GET /{id}` (`200`), `PUT` full replacement (`200`), and `PATCH` partial update (`200`, untouched fields preserved).
 3. **Search & Relationship:** Verified skill search (`?skill=PostgreSQL` matching case-insensitively and `?skill=Rust` returning `[]`) and projects-by-developer lookup (`/api/v1/projects/developers/1` and `/api/v1/developers/1/projects`).
 4. **Error & Persistence Checks:** Verified `404` for unknown IDs (`/999`), `409` for duplicate developer email/phone, and persistence across an application restart against PostgreSQL (`devconnecta`).
+
+---
+
+## Incomplete Work & Assumptions
+
+All required Lab 01 endpoints for both modules are implemented end to end with JPA persistence; there is no known incomplete work. Assumptions and deliberate departures from the starter:
+
+- **Projects by developer** uses the `Project.owner` relationship (projects a developer *owns*). `ProjectMember` rows are not created or queried, because no membership endpoints are part of this lab.
+- **Empty results** return `200 OK` with `[]` (the starter returned `404` for empty lists); `404` is reserved for a missing developer/project ID.
+- **Out of scope per the lab brief:** Bean Validation annotations and the starter's unused `ErrorResponseDTO` (global exception handling) were removed; required-field checks are done in the service layer and return `400 Bad Request`. The starter's unused, commented-out `DeveloperPrimaryKey` embeddable was also removed.
+- **Entity fixes:** `ProjectMember.developer`/`project` were changed from `@ManyToMany` to `@ManyToOne` (`@ManyToMany` on a single-valued field is invalid and stops Hibernate from starting), and `Project` gained an `updatedAt` timestamp.
+- **Skills:** unknown skill names in `skills`/`techStack` are created on the fly (category `General`); matching is case-insensitive and duplicates in a request are ignored.
