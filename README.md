@@ -94,12 +94,26 @@ SPRING_DATASOURCE_PASSWORD=<your-local-password> ./mvnw test
 
 ## Verification Checklist
 
-Import `DevConnect_Lab01.postman_collection.json` into Postman (with `baseUrl = http://localhost:8080`) to run the complete request checklist:
+Import `DevConnect_Lab01.postman_collection.json` into Postman (with `baseUrl = http://localhost:8080`) to run the complete request checklist.
 
-1. **Automated tests:** Ran `SPRING_DATASOURCE_PASSWORD=<your-local-password> ./mvnw test` (9 tests passing across unit, MockMvc controller, and PostgreSQL-backed Spring Boot context load).
-2. **Developer & Project CRUD:** Verified `POST` (`201`), `GET` all (`200`), `GET /{id}` (`200`), `PUT` full replacement (`200`), and `PATCH` partial update (`200`, untouched fields preserved).
-3. **Search & Relationship:** Verified skill search (`?skill=PostgreSQL` matching case-insensitively and `?skill=Rust` returning `[]`) and projects-by-developer lookup (`/api/v1/projects/developers/1` and `/api/v1/developers/1/projects`).
-4. **Error & Persistence Checks:** Verified `404` for unknown IDs (`/999`), `409` for duplicate developer email/phone, and persistence across an application restart against PostgreSQL (`devconnecta`).
+Last verified on **2026-12-18** against a fresh local PostgreSQL 16 database (`devconnecta`), Java 21, Spring Boot 4.1.2:
+
+1. **Automated tests:** `SPRING_DATASOURCE_PASSWORD=<your-local-password> ./mvnw test` → 9 tests, 0 failures (unit tests, MockMvc controller test, and a Spring Boot context load against PostgreSQL).
+2. **Developer & Project CRUD:** Ran the full Postman collection in order. `POST` returned `201`; `GET` all, `GET /{id}`, `PUT` and `PATCH` returned `200`.
+   - Developer 1 after `PUT` + `PATCH {"bio": ...}`: `bio` changed, while `name`, `email` and `skills` (`["Java","PostgreSQL"]` from the PUT) were unchanged.
+   - Project 1 after `PUT` + `PATCH {"description": ...}`: `projectTitle` kept the PUT value (`DevConnect v2`) and only `description` changed.
+   - After the updates, `updatedAt` is later than `createdAt` and `createdAt` keeps its original value.
+3. **Search & relationship:**
+   - `GET /api/v1/developers/search?skill=java` (lowercase) → `200`, one developer.
+   - `GET /api/v1/projects/search?skill=POSTGRESQL` (uppercase) → `200`, matching project.
+   - `GET /api/v1/projects/search?skill=Rust` → `200` with `[]`.
+   - `GET /api/v1/projects/developers/1` and `GET /api/v1/developers/1/projects` → `200`, the developer's owned project. Skill rows are stored once each (no duplicates).
+4. **Errors & conflicts:**
+   - `GET /api/v1/developers/999`, `/api/v1/projects/999`, `/api/v1/projects/developers/999` → `404`.
+   - `POST /api/v1/developers` with an existing email → `409`.
+   - `POST /api/v1/projects` with an unknown `ownerId` → `404`.
+5. **Persistence:** Restarted the application and re-fetched `/api/v1/developers/1` and `/api/v1/projects/1`; the responses were identical to the pre-restart ones, and the rows were confirmed directly in PostgreSQL with `psql`.
+6. **Response shape:** All responses are DTOs: related records appear as `ownerId`/`ownerName`, skill-name lists, and `activeProjectCount`. There are no nested entities or recursive relationships.
 
 ---
 
